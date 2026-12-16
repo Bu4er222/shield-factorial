@@ -2,11 +2,34 @@
 
 require('dotenv').config();
 const express = require('express');
-const { pool } = require('./db');
-const { factorial, N_MAX } = require('./factorial');
+const { Pool } = require('pg');
+
+const PORT = process.env.PORT || 3000;
+const N_MAX = 1000;
+
+// Пул подключений к PostgreSQL.
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 10,
+  idleTimeoutMillis: 30000,
+});
+
+/**
+ * Вычисление факториала по формуле N! = N * (N - 1)!, при этом 0! = 1.
+ * Используется BigInt: 19! уже не помещается в безопасное целое Number.
+ *
+ * @param {number} n целое число от 0 до N_MAX
+ * @returns {bigint} факториал числа n
+ */
+function factorial(n) {
+  let result = 1n;
+  for (let i = 2n; i <= BigInt(n); i += 1n) {
+    result *= i;
+  }
+  return result;
+}
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '10kb' }));
 
